@@ -10,10 +10,6 @@ blur = true
 background = "#000000"
 foreground = "#dddddd"
 
-[terminal.shell]
-program = "/usr/bin/tmux"
-args = ["-L", "alacritty-kitty", "-f", "/home/jrepas/dotfiles/alacritty/tmux.conf", "new-session", "-A", "-s", "0"]
-
 # Private sequences handled by the dedicated tmux server
 [keyboard]
 bindings = [
