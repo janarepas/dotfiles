@@ -1,0 +1,31 @@
+[font]
+normal.family = "JetBrainsMono Nerd Font"
+size = 16.0
+
+[window]
+opacity = 0.85
+blur = true
+
+[colors.primary]
+background = "#000000"
+foreground = "#dddddd"
+
+[terminal.shell]
+program = "/usr/bin/tmux"
+args = ["-L", "alacritty-kitty", "-f", "/home/jrepas/dotfiles/alacritty/tmux.conf", "new-session"]
+
+# Private sequences handled by the dedicated tmux server
+[keyboard]
+bindings = [
+  { key = "Enter", mods = "Control|Shift", chars = "\u001b[900~" },
+  { key = "N", mods = "Control|Shift", chars = "\u001b[901~" },
+  { key = "Left", mods = "Control|Shift", chars = "\u001b[902~" },
+  { key = "Right", mods = "Control|Shift", chars = "\u001b[903~" },
+  { key = "Up", mods = "Control|Shift", chars = "\u001b[904~" },
+  { key = "Down", mods = "Control|Shift", chars = "\u001b[905~" },
+  { key = "W", mods = "Control|Shift", chars = "\u001b[906~" },
+  { key = "Left", mods = "Control|Alt", chars = "\u001b[907~" },
+  { key = "Right", mods = "Control|Alt", chars = "\u001b[908~" },
+  { key = "Up", mods = "Control|Alt", chars = "\u001b[909~" },
+  { key = "Down", mods = "Control|Alt", chars = "\u001b[910~" },
+]
