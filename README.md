@@ -1,71 +1,103 @@
 # Dotfiles
 
-Minimal Vim-, Neovim- és tmux-konfiguráció, valamint OpenLogi-,
-qutebrowser- és yt-dlp-beállítások macOS és Linux rendszerekhez.
-Az Alacritty-, Ghostty- és mpv-konfiguráció eltávolítása szándékos.
-Shell-, PATH-, locale- és Linux-rendszerbeállításokat ez a repó nem kezel.
+Saját fejlesztői környezetem Linuxon és macOS-en. Vimben és Neovimben
+ugyanazokat az alapbillentyűket használom. A terminálokhoz külön profilok
+tartoznak, így bármelyiket önállóan is beállíthatod.
 
-## Követelmények
+| Terület | Konfiguráció |
+| --- | --- |
+| Szerkesztők | [Neovim](nvim/) · [Vim](vim/vimrc) · Tokyo Night |
+| Terminálok | [Alacritty](alacritty/) · [Ghostty](ghostty/config) · [Kitty](kitty/kitty.conf) · [macOS Terminal](terminal/com.apple.Terminal.plist) |
+| Parancssor | [Fish prompt](fish/functions/fish_prompt.fish) · [tmux](tmux/tmux.conf) |
+| Böngészés és média | [qutebrowser](qutebrowser/config.py) · [yt-dlp](yt-dlp/config) |
+| Egér és billentyűzet | [OpenLogi-minta](openlogi/config.example.toml) |
 
-- Neovim 0.12+ a teljes konfigurációhoz és a beépített `vim.pack` telepítőhöz.
-- Vim 8.2+; a tartós undo csak az azt támogató buildben kapcsol be.
-- tmux 3.2+; `infocmp` és a `screen-256color` vagy `tmux-256color` terminfo.
-- Git a klónozáshoz és a Neovim-téma telepítéséhez.
-- UTF-8 locale és 256 színt támogató terminál. Nerd Font nem szükséges.
+## Gyors kezdés
 
-Debian/Ubuntu alatt a rendszer csomagkezelőjéből telepíthető a `git`, `vim`,
-`tmux`, `ncurses-bin`, `ncurses-term`; a Neovim verzióját külön ellenőrizd,
-mert a disztribúció csomagja lehet régebbi. macOS alatt például Homebrew-val
-telepíthető a Git, Neovim és tmux. Ellenőrzés: `nvim --version`, `vim --version`,
-`tmux -V`, `infocmp tmux-256color`.
-
-## Telepítés
-
-Klónozd a repót a kívánt helyre. Az alábbi parancsok a repó gyökeréből futnak.
-Előbb nézd meg és mentsd el a már meglévő konfigurációkat/szimbolikus linkeket.
-A parancsok nem használnak kényszerített felülírást; csak még nem létező
-célokra készíts linket.
+A példák Bash vagy Zsh alatt futnak. A programokat külön telepítsd.
+A teljes Neovim-konfigurációhoz 0.12-es vagy újabb verzió kell.
+Vimhez legalább 8.2, tmuxhoz legalább 3.2 ajánlott.
 
 ```sh
-mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}"
-# Meglévő cél esetén kihagyás: könyvtáron belül sem készül újabb link.
-link_if_absent() {
-  if [ ! -e "$1" ]; then
-    echo "Hiányzó forrás, kihagyva: $1"
-  elif [ -e "$2" ] || [ -L "$2" ]; then
-    echo "Már létezik, kihagyva: $2"
-  else
-    ln -s "$1" "$2"
-  fi
-}
-link_if_absent "$PWD/nvim" "${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
-link_if_absent "$PWD/vim/vimrc" "$HOME/.vimrc"
-link_if_absent "$PWD/tmux/tmux.conf" "$HOME/.tmux.conf"
-link_if_absent "$PWD/openlogi" "${XDG_CONFIG_HOME:-$HOME/.config}/openlogi"
-link_if_absent "$PWD/qutebrowser" "${XDG_CONFIG_HOME:-$HOME/.config}/qutebrowser"
-link_if_absent "$PWD/yt-dlp" "${XDG_CONFIG_HOME:-$HOME/.config}/yt-dlp"
-if [ "$(uname -s)" = Darwin ]; then
-  mkdir -p "$HOME/.qutebrowser"
-  link_if_absent "$PWD/qutebrowser/config.py" "$HOME/.qutebrowser/config.py"
-fi
+git clone https://github.com/janarepas/dotfiles.git "$HOME/dotfiles"
+cd "$HOME/dotfiles"
+sh scripts/check-environment.sh
 ```
 
-Ha már `~/.config/tmux` linket használsz, megtarthatod azt a `~/.tmux.conf`
-helyett; ne telepíts két eltérő tmux-konfigurációt. A linkek abszolútak:
-a klón áthelyezésekor újra létre kell hozni őket.
+Ha már van helyi példányod, lépj a gyökérkönyvtárába. Az
+[ellenőrző szkript](scripts/check-environment.sh) megmutatja a hiányzó
+eszközöket, a vágólap és a terminál képességeit. A beállításokat érintetlenül hagyja.
 
-## Neovim: offline indulás és téma
+### Válaszd ki, mit használsz
 
-A szerkesztő bővítmény nélkül is elindul. Induláskor nincs hálózati letöltés,
-a telepített témát a natív `packadd` tölti be. A belső, nem publikus UI-modulra
-nincs függőség.
+Futtasd ezt a segédfüggvényt a repó gyökerében. Meglévő fájlt,
+könyvtárat vagy szimbolikus linket mindig kihagy. Ha egy régi beállítást
+lecserélnél, előbb mentsd el, majd mozgasd másik névre.
 
-A TokyoNight, Gitsigns, Telescope és Plenary telepítéséhez futtasd a `:DotfilesInstallPlugins`
-parancsot Neovimben. Ehhez Git és GitHub-elérés szükséges. A verziókat a
-`pack.lua` és az `nvim-pack-lock.json` együtt rögzíti.
+```sh
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+link_dotfile() {
+  if [ ! -e "$PWD/$1" ] || [ -e "$2" ] || [ -L "$2" ]; then
+    printf 'Kihagyva: %s\n' "$2"
+    return
+  fi
+  mkdir -p "$(dirname "$2")" && ln -s "$PWD/$1" "$2"
+}
+```
 
-A beépített LSP a telepített HTML-, CSS-, JSON- és TypeScript-szervereket
-automatikusan indítja. A webes eszközök helyi telepítése Linuxon Node.js és npm mellett
+Ugyanabban a terminálban csak a kívánt sorokat futtasd.
+
+```sh
+link_dotfile nvim "$cfg/nvim"
+link_dotfile vim/vimrc "$HOME/.vimrc"
+link_dotfile tmux/tmux.conf "$HOME/.tmux.conf"
+link_dotfile fish/functions/fish_prompt.fish "$cfg/fish/functions/fish_prompt.fish"
+link_dotfile alacritty/alacritty.toml "$cfg/alacritty/alacritty.toml"
+link_dotfile ghostty/config "$cfg/ghostty/config"
+link_dotfile kitty/kitty.conf "$cfg/kitty/kitty.conf"
+```
+
+A linkeken keresztül végzett módosítások a repóba kerülnek. Ha áthelyezed
+a repót, a linkeket is frissítsd. Ha már van tmux-konfigurációd a
+`$cfg/tmux` alatt, hagyd ki a `.tmux.conf` sort.
+
+## Neovim
+
+Az alapvető szerkesztés offline is működik. A bővítmények első telepítéséhez
+nyisd meg a Neovimet, majd futtasd a `:DotfilesInstallPlugins` parancsot.
+Ehhez Git és GitHub-elérés kell. A verziókat a [telepítő](nvim/lua/pack.lua)
+és a [lockfájl](nvim/nvim-pack-lock.json) rögzíti.
+
+- **Tokyo Night** adja a sötét, átlátszó témát.
+- **Gitsigns** a sorok mellett jelzi a Git-változásokat.
+- **Telescope** a Plenary segítségével fájlokat keres és előnézetet mutat.
+  Csak az első kereséskor töltődik be.
+
+### Fájlkeresés és gyorsbillentyűk
+
+A projekt könyvtárában indítsd el az `nvim .` parancsot. Normál módban
+nyomd meg egymás után a szóközt és a `p`-t. Írj be néhány betűt a fájlnévből,
+a nyilakkal válassz, majd nyomj Entert. Az Esc bezárja a keresőt.
+Telescope nélkül a beépített `:find` indul.
+
+| Billentyű | Művelet | Hol működik? |
+| --- | --- | --- |
+| `Space w` / `Space q` | Mentés / ablak bezárása | Vim és Neovim |
+| `Space e` / `Space h` | Fájlböngésző / kereséskiemelés törlése | Vim és Neovim |
+| `jk` vagy `jj` | Vissza normál módba gépelés közben | Vim és Neovim |
+| `Space p` | Projektfájl keresése | Neovim |
+| `Space f` | Kézi formázás Prettierrel | Neovim |
+| `gd` / `K` | Definíció / dokumentáció | Neovim aktív nyelvi szerverrel |
+| `Space rn` / `Space ca` | Átnevezés / kódműveletek | Neovim aktív nyelvi szerverrel |
+
+### Webfejlesztés
+
+A [beépített LSP beállításai](nvim/lua/webdev.lua) automatikusan indítják
+az elérhető HTML-, CSS-, JSON- és JavaScript/TypeScript-szervereket.
+A Prettier kézzel indítható. Mentéskor a kód formázása változatlan marad.
+
+<details>
+<summary>Webes eszközök telepítése Node.js és npm segítségével</summary>
 
 ```sh
 tools="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/tools"
@@ -76,125 +108,75 @@ for tool in prettier tsserver typescript-language-server vscode-html-language-se
 done
 ```
 
-A `Space p` élő fájlkeresőt nyit előnézettel. Gépelj be pár betűt,
-a nyilakkal válassz, Enterrel nyisd meg a fájlt. Az Esc bezárja a keresőt.
-Telescope hiányában a beépített `:find` indul. A `Space f`
-kézzel formáz. Aktív LSP mellett a `gd` definícióra ugrik, a `K` dokumentációt
-mutat, a `Space rn` átnevez, a `Space ca` kódműveletet indít.
+Indítsd újra a Neovimet. Az aktív szervereket a `:checkhealth vim.lsp`
+paranccsal ellenőrizheted.
 
-## Vágólap és terminál
+</details>
 
-A Neovim a rendszer vágólapját használja, ha van szolgáltató; ennek hiányában
-a hagyományos belső regiszterek maradnak aktívak:
-macOS-on `pbcopy`/`pbpaste`, Linux Waylanden `wl-copy`/`wl-paste` (`wl-clipboard`),
-X11-en `xclip` vagy `xsel`. Távoli vagy kijelző nélküli gépen a rendszer-vágólap
-külön beállítást igényelhet. Diagnosztika: `:checkhealth vim.provider`.
+## Terminál és vágólap
 
-A tmux belül `tmux-256color` értéket használ, ha elérhető; egyébként
-`screen-256color` értékre esik vissza. SSH célgépen is szükséges a megfelelő
-terminfo. Ellenőrizd a `TERM` értékét tmuxon belül és kívül. Az RGB támogatás
-az adott külső termináltól függ; csak annak megfelelő `terminal-features`
-beállítást adj hozzá.
+Az Alacritty és a Kitty a JetBrainsMono Nerd Font betűtípust használja,
+14, illetve 16 pontos méretben. A Ghostty 85 × 25 karakteres ablakkal
+és nem villogó blokkkurzorral indul.
 
-## Közös szerkesztési beállítások
+A Kittyben a `Ctrl Shift Enter` vízszintesen, a `Ctrl Shift N` függőlegesen
+osztja az ablakot. A `Ctrl Shift` és a nyilak a panelek között léptetnek,
+a `Ctrl Alt` és a nyilak átméreteznek. Az Alacritty saját billentyűkódjaihoz
+külön [tmux-profil](alacritty/tmux.conf) tartozik. Ez a `~/dotfiles` útvonalat használja.
 
-Két szóköz, tab helyett szóközök, sortördelés nélkül, relatív sorszámok,
-intelligens kis-/nagybetűs keresés. Leader: szóköz.
+A [közös tmux-profil](tmux/tmux.conf) a `tmux-256color` bejegyzést használja,
+ha elérhető, egyébként a `screen-256color` bejegyzést. SSH-n a távoli gépen
+is ellenőrizd a terminfo-adatokat.
 
-| Billentyű | Művelet |
-| --- | --- |
-| `<leader>w` | Mentés |
-| `<leader>q` | Ablak bezárása |
-| `<leader>e` | Fájlböngésző |
-| `<leader>h` | Kereséskiemelés törlése |
-| `jk` vagy `jj` beszúráskor | Normál mód |
-
-Az undo és swap helyreállítást segít; érzékeny tartalom is megmaradhat bennük.
-Az új undo-könyvtárak 0700 jogosultsággal készülnek. Meglévő könyvtárak
-jogosultságát külön ellenőrizd. A swap engedélyezett, külön backup nincs.
-
-
-## Érzékeny fájlok
-
-Vimben és Neovimben automatikusan kikapcsol a swap, a tartós undo és a
-modeline a következő fájloknál: `.env`, `.env.*`, `*.pem`, `*.key`, `*.p12`,
-`*.pfx`, SSH-kulcsok és a `.ssh`/`.gnupg` alatti fájlok, `.netrc`, `.authinfo`,
-AWS credentials, kubeconfig az alapértelmezett helyén, Docker config,
-`.npmrc`, `.pypirc`, `.git-credentials`. A fájlnév és a feloldott szimbolikus
-link célja is számít. Az ideiglenes írási backupokra is vonatkozik a kizárás.
-A már érzékenynek jelölt buffer átnevezés után is védett marad.
-
-Más nevű érzékeny fájlnál szerkesztés előtt: `:setlocal noswapfile noundofile nomodeline`.
-Az ideiglenes írási backup kizárásához a fájl teljes útvonalát is add hozzá a
-`backupskip` opcióhoz, vagy indíts külön szerkesztőt `-n -i NONE` kapcsolókkal
-és `nobackup nowritebackup noundofile nomodeline` beállításokkal.
-Ez név alapú védelem; nem vizsgálja a tartalmat, és nem törli a korábban
-létrejött undo/swap fájlokat. A regiszterek, parancselőzmények, a rendszer
-vágólapja és a fájlrendszer korábbi másolatai külön kezelendők. Már nyitott
-fájloknál indítsd újra a szerkesztőt a változás után.
-
-## Környezetellenőrzés
-
-A repó gyökeréből futtasd: `sh scripts/check-environment.sh`.
-Az ellenőrzés macOS-on és Linuxon is futtatható; nem telepít csomagokat és
-nem módosít konfigurációt. Külön jelzi a vágólap hiányzó szolgáltatóját,
-a terminfo-bejegyzéseket és az elérhető Ghostty konfigurációellenőrzését.
-SSH célgépen is futtasd; a színek, billentyűk, vágólap és elmosás tényleges
-működését a célgépen kell ellenőrizni.
-
+A Neovim rendszer-vágólapjához Waylanden a `wl-clipboard`, X11-en az
+`xclip` vagy az `xsel`, macOS-en a `pbcopy` és a `pbpaste` szükséges.
+Ha csak a belső regiszterek működnek, futtasd a `:checkhealth vim.provider` parancsot.
 
 ## OpenLogi
 
-A `~/.config/openlogi` (vagy `$XDG_CONFIG_HOME/openlogi`) a repó
-`openlogi` könyvtárára mutasson. Az alkalmazást külön kell telepíteni.
-Az `openlogi/config.example.toml` a három eszköz beállításait mutatja.
-Az `EXAMPLE_` kezdetű helyőrzők helyére a saját eszközök és vevők azonosítói
-kerülnek. Az OpenLogi által létrehozott helyi `config.toml` fájlba másold át
-a kívánt beállításokat a megfelelő profilhoz. A Git ezt a fájlt és a mentéseket kihagyja.
+A minta az MX Master 3, az MX Keys Mini és a Signature M650 L profilját
+tartalmazza. Először párosítsd az eszközöket az OpenLogiban. Zárd be az
+alkalmazást, készíts mentést a helyi `config.toml` fájlról, majd a megfelelő
+profilhoz másold át a kívánt beállításokat. Tartsd meg a saját eszköz- és
+vevőazonosítóidat. Az `EXAMPLE_` értékek helyőrzők.
 
-## qutebrowser
+A Git csak a mintát követi. A személyes konfiguráció és a mentések helyben maradnak.
 
-Csak a `qutebrowser/config.py` verziókövetett. Linuxon a konfigurációs könyvtár
-az XDG_CONFIG_HOME alatti `qutebrowser` mappa. macOS-on a
-`~/.qutebrowser/config.py` is erre a fájlra mutasson; a többi böngészőadatot
-ne helyezd a repóba. Az `autoconfig.yml` helyi marad és induláskor betöltődik;
-a közös `config.py` beállításai utána elsőbbséget kapnak. Webhelyenkénti
-engedélyek, könyvjelzők, előzmények és munkamenetek nem kerülnek Gitbe.
+## qutebrowser és yt-dlp
 
-- `,g`: GitHub-keresés relevancia szerint; `,y`: YouTube-keresés.
-- Kilépéskor figyelmeztet, ha még folyamatban van letöltés.
-- `,v`: az aktuális cím átadása mpv-nek, ha az mpv elérhető. macOS-on a
-  Homebrew szokásos telepítési helyeit is ellenőrzi, mert a Finderből
-  indított app PATH-ja eltérhet a terminálétól.
-- `,p`: Passwords megnyitása, csak macOS-on, az alkalmazás teljes útvonalával.
-- A macOS-os Command-billentyűk normál és beviteli módban is működnek:
-  `⌘T` új lap, `⌘W` lapbezárás, `⌘⇧T` visszanyitás, `⌘N` új ablak,
-  `⌘⇧N` privát ablak, `⌘⇧W` ablakbezárás, `⌘Q` kilépés,
-  `⌘O` címsor szerkesztése, `⌘R` frissítés, `⌘⇧R` kényszerített frissítés,
-  `⌘F` oldalon belüli keresés, `⌘G`/`⌘⇧G` következő/előző találat,
-  `⌘[`/`⌘]` vissza/előre, `⌘⌥←`/`⌘⌥→` előző/következő lap,
-  `⌘1`–`⌘8` lapszám, `⌘9` utolsó lap, `⌘+`/`⌘-` nagyítás/kicsinyítés,
-  `⌘0` alapnagyítás. A normál módbeli `Ctrl+T` és `Ctrl+W` helyett
-  a Command-változatot használd; a szövegszerkesztési és Vim-billentyűk megmaradnak.
-- A sima görgetés és a lusta munkamenet-visszaállítás bekapcsolva, az
-  automatikus médialejátszás kikapcsolva marad.
-- Reklámblokkolás: `both`, ha az opcionális `adblock` modul telepítve van,
-  különben `hosts`. Listák frissítése a böngészőben: `:adblock-update`.
-- Új webhelyek JavaScript-vágólapengedélye `ask`; a helyileg külön
-  engedélyezett webhelyek ezt felülírhatják. Ezeket a böngészőben lehet
-  visszaállítani: `:config-unset -u https://example.org content.javascript.clipboard`.
+A qutebrowserhez ugyanazzal a segédfüggvénnyel csatolhatod a közös beállításokat.
 
-Újratöltés a böngészőben: `:config-source`.
+```sh
+if [ "$(uname -s)" = Darwin ]; then
+  link_dotfile qutebrowser/config.py "$HOME/.qutebrowser/config.py"
+else
+  link_dotfile qutebrowser/config.py "$cfg/qutebrowser/config.py"
+fi
+```
 
-## yt-dlp
+A `:config-source` újratölti a beállításokat. A `,g` a GitHubon, a `,y`
+a YouTube-on keres, a `,v` az aktuális címet adja át az mpv-nek.
+A helyi `autoconfig.yml` után a közös beállítások érvényesülnek.
+A könyvjelzőket, webhelyengedélyeket és munkameneteket tartsd helyben.
 
-A `~/.config/yt-dlp` (vagy `$XDG_CONFIG_HOME/yt-dlp`) a repó `yt-dlp`
-könyvtárára mutasson. Csak a `config` fájl verziókövetett; cookie-k,
-bejelentkezési adatok és letöltési előzmények nem kerülhetnek a repóba.
-A yt-dlp, a Deno és az összeillesztéshez szükséges FFmpeg külön telepítendő.
+A yt-dlp profil a legjobb külön video- és hangsávot választja, ha elérhetők.
+Az összeillesztéshez FFmpeg kell. A Deno útvonala gépfüggő, ezért a
+[beállítást](yt-dlp/config) másold a `$cfg/yt-dlp/config` fájlba, és
+az első sorban add meg a helyi `deno` útvonalát.
 
-A meglévő konfiguráció változatlan: a legjobb külön video- és hangsávot
-választja, szükség esetén egyesített formátumra esik vissza, az egyesítés
-kimenete MP4, a fájlnév a videó címe. A Deno abszolút útvonala a jelenlegi
-macOS-géphez és telepített verzióhoz kötött; más gépen vagy Deno-frissítés
-után igazítsd a helyi telepítéshez.
+## Érzékeny fájlok
+
+A Vim és a Neovim a gyakori kulcs- és hitelesítő fájloknál kikapcsolja
+a swapot, a tartós undót és a modeline-t. Ide tartoznak például a `.env`,
+a `*.pem` és a `.ssh` alatti fájlok. A védelem a fájlnevet és a feloldott
+útvonalat vizsgálja. A [Neovim szabályai](nvim/lua/privacy.lua) a fájl
+átnevezése után is érvényben maradnak.
+
+Más nevű érzékeny fájlt külön szerkesztőben is megnyithatsz.
+
+```sh
+nvim -n -i NONE --cmd 'set nobackup nowritebackup noundofile nomodeline' -u NONE -- /útvonal/fájl
+```
+
+A korábbi helyreállítási fájlok, a vágólap és a már elkészült másolatok
+külön figyelmet igényelnek.
