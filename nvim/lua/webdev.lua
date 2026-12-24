@@ -27,30 +27,13 @@ local servers = {
 }
 
 for name, config in pairs(servers) do
-  config.root_markers = { "package.json", ".git" }
+  config.root_markers = { { "package.json", ".git" } }
   vim.lsp.config(name, config)
-  vim.lsp.enable(name)
+  if vim.fn.executable(config.cmd[1]) == 1 then vim.lsp.enable(name) end
 end
 
 -- Useful LSP shortcuts.
-vim.keymap.set("n", "gd", vim.lsp.buf.definition,
-  { desc = "Go to definition" })
-
-vim.keymap.set("n", "K", vim.lsp.buf.hover,
-  { desc = "Show documentation" })
-
-vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename,
-  { desc = "Rename symbol" })
-
-vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action,
-  { desc = "Code actions" })
-
-vim.keymap.set("n", "[d", vim.diagnostic.goto_prev,
-  { desc = "Previous diagnostic" })
-
-vim.keymap.set("n", "]d", vim.diagnostic.goto_next,
-  { desc = "Next diagnostic" })
-
+-- Neovim provides [d and ]d by default. Keep native gd and K outside LSP buffers.
 -- Manual Prettier formatting, never automatic on save.
 vim.api.nvim_create_user_command("Prettier", function()
   local filename = vim.api.nvim_buf_get_name(0)
@@ -89,7 +72,10 @@ vim.api.nvim_create_user_command("Prettier", function()
     table.remove(output)
   end
 
+  if vim.deep_equal(lines, output) then return end
+  local view = vim.fn.winsaveview()
   vim.api.nvim_buf_set_lines(0, 0, -1, false, output)
+  vim.fn.winrestview(view)
   vim.notify("Formatted with Prettier.")
 end, { desc = "Format current file with Prettier" })
 
@@ -104,6 +90,13 @@ vim.api.nvim_create_autocmd("LspAttach", {
     clear = true,
   }),
   callback = function(event)
+    local function map(key, action, desc)
+      vim.keymap.set("n", key, action, { buffer = event.buf, desc = desc })
+    end
+    map("gd", vim.lsp.buf.definition, "Go to definition")
+    map("K", vim.lsp.buf.hover, "Show documentation")
+    map("<leader>rn", vim.lsp.buf.rename, "Rename symbol")
+    map("<leader>ca", vim.lsp.buf.code_action, "Code actions")
     local client = vim.lsp.get_client_by_id(event.data.client_id)
 
     if client and client:supports_method("textDocument/completion") then

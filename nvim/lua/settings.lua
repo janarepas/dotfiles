@@ -32,6 +32,12 @@ vim.opt.inccommand = "split"
 vim.opt.splitbelow = true
 vim.opt.splitright = true
 
+-- Keep editor tools local and prefer existing system commands.
+local tools = vim.fn.stdpath("data") .. "/tools/bin"
+if vim.fn.isdirectory(tools) == 1 then
+  vim.env.PATH = vim.env.PATH .. ":" .. tools
+end
+
 -- System clipboard
 -- Keep ordinary registers usable on headless hosts without a provider.
 if vim.fn.has("clipboard") == 1 then

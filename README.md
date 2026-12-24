@@ -60,23 +60,27 @@ A szerkesztő bővítmény nélkül is elindul. Induláskor nincs hálózati let
 a telepített témát a natív `packadd` tölti be. A belső, nem publikus UI-modulra
 nincs függőség.
 
-A téma első telepítését Neovimben indítsd:
+A TokyoNight, Gitsigns, Telescope és Plenary telepítéséhez futtasd a `:DotfilesInstallPlugins`
+parancsot Neovimben. Ehhez Git és GitHub-elérés szükséges. A verziókat a
+`pack.lua` és az `nvim-pack-lock.json` együtt rögzíti.
 
-```vim
-:DotfilesInstallPlugins
+A beépített LSP a telepített HTML-, CSS-, JSON- és TypeScript-szervereket
+automatikusan indítja. A webes eszközök helyi telepítése Linuxon Node.js és npm mellett
+
+```sh
+tools="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/tools"
+npm install --prefix "$tools" --ignore-scripts prettier typescript@5 typescript-language-server vscode-langservers-extracted
+mkdir -p "$tools/bin"
+for tool in prettier tsserver typescript-language-server vscode-html-language-server vscode-css-language-server vscode-json-language-server; do
+  ln -sfn "../node_modules/.bin/$tool" "$tools/bin/$tool"
+done
 ```
 
-Ehhez Git és GitHub-elérés szükséges. Csak a TokyoNight témát használjuk;
-a Treesitter, LSP és kiegészítő bővítmények nem részei ennek a konfigurációnak.
-A forráskódban rögzített commit és a `nvim/nvim-pack-lock.json` együtt biztosítja
-az új telepítés verzióját. A lockfájlt is commitold. Meglévő telepítés verzióját
-az `add` nem állítja át automatikusan.
-
-Frissítéskor változtasd meg a `pack.lua` rögzített commitját, futtasd a
-`:DotfilesInstallPlugins` parancsot, majd a
-`:lua vim.pack.update({ 'tokyonight.nvim' })` parancsot. Nézd át és hagyd jóvá
-a változásokat a megjelenő ablakban, majd commitold a frissített lockfájlt.
-A bővítmények a felhasználó jogosultságaival futó kódot tartalmaznak.
+A `Space p` élő fájlkeresőt nyit előnézettel. Gépelj be pár betűt,
+a nyilakkal válassz, Enterrel nyisd meg a fájlt. Az Esc bezárja a keresőt.
+Telescope hiányában a beépített `:find` indul. A `Space f`
+kézzel formáz. Aktív LSP mellett a `gd` definícióra ugrik, a `K` dokumentációt
+mutat, a `Space rn` átnevez, a `Space ca` kódműveletet indít.
 
 ## Vágólap és terminál
 
