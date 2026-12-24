@@ -1,0 +1,10 @@
+background-opacity = 0.95
+font-size = 16
+
+window-width = 85
+window-height = 25
+
+cursor-style = block
+cursor-style-blink = false
+
+mouse-hide-while-typing = true

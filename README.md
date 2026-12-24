@@ -147,10 +147,10 @@ működését a célgépen kell ellenőrizni.
 
 A `~/.config/openlogi` (vagy `$XDG_CONFIG_HOME/openlogi`) a repó
 `openlogi` könyvtárára mutasson. Az alkalmazást külön kell telepíteni.
-Csak az `openlogi/config.toml` verziókövetett; a lockfájlok és az
-alkalmazás által készített mentések helyben maradnak.
-A konfiguráció eszközazonosítókat és eszközönkénti beállításokat tartalmaz;
-más gépen/eszközzel ezeket az alkalmazásban kell hozzáigazítani.
+Az `openlogi/config.example.toml` a három eszköz beállításait mutatja.
+Az `EXAMPLE_` kezdetű helyőrzők helyére a saját eszközök és vevők azonosítói
+kerülnek. Az OpenLogi által létrehozott helyi `config.toml` fájlba másold át
+a kívánt beállításokat a megfelelő profilhoz. A Git ezt a fájlt és a mentéseket kihagyja.
 
 ## qutebrowser
 
