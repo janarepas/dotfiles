@@ -6,7 +6,7 @@ tartoznak, így bármelyiket önállóan is beállíthatod.
 
 | Terület | Konfiguráció |
 | --- | --- |
-| Szerkesztők | [Neovim](nvim/) · [Vim](vim/vimrc) · Tokyo Night |
+| Szerkesztők | [Neovim](nvim/) – Catppuccin · [Vim](vim/vimrc) – Tokyo Night |
 | Terminálok | [Alacritty](alacritty/) · [Ghostty](ghostty/config) · [Kitty](kitty/kitty.conf) · [macOS Terminal](terminal/com.apple.Terminal.plist) |
 | Parancssor | [Fish prompt](fish/functions/fish_prompt.fish) · [tmux](tmux/tmux.conf) |
 | Böngészés és média | [qutebrowser](qutebrowser/config.py) · [yt-dlp](yt-dlp/config) |
@@ -15,7 +15,7 @@ tartoznak, így bármelyiket önállóan is beállíthatod.
 ## Gyors kezdés
 
 A példák Bash vagy Zsh alatt futnak. A programokat külön telepítsd.
-A teljes Neovim-konfigurációhoz 0.12-es vagy újabb verzió kell.
+A Neovim alapfunkcióihoz 0.12-es vagy újabb verzió kell.
 Vimhez legalább 8.2, tmuxhoz legalább 3.2 ajánlott.
 
 ```sh
@@ -68,7 +68,8 @@ nyisd meg a Neovimet, majd futtasd a `:DotfilesInstallPlugins` parancsot.
 Ehhez Git és GitHub-elérés kell. A verziókat a [telepítő](nvim/lua/pack.lua)
 és a [lockfájl](nvim/nvim-pack-lock.json) rögzíti.
 
-- **Tokyo Night** adja a sötét, átlátszó témát.
+A sötét, átlátszó **Catppuccin** témát a Neovim 0.13 tartalmazza. Ha a téma hiányzik, a szerkesztő az alapértelmezett színsémát tölti be.
+
 - **Gitsigns** a sorok mellett jelzi a Git-változásokat.
 - **Telescope** a Plenary segítségével fájlokat keres és előnézetet mutat.
   Csak az első kereséskor töltődik be.

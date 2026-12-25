@@ -14,11 +14,6 @@
       "rev": "7d324792b7943e4aa16ad007212e6acc6f9fe335",
       "src": "https://github.com/nvim-telescope/telescope.nvim",
       "version": "'7d324792b7943e4aa16ad007212e6acc6f9fe335'"
-    },
-    "tokyonight.nvim": {
-      "rev": "cdc07ac78467a233fd62c493de29a17e0cf2b2b6",
-      "src": "https://github.com/folke/tokyonight.nvim",
-      "version": "'cdc07ac78467a233fd62c493de29a17e0cf2b2b6'"
     }
   }
 }

@@ -14,6 +14,13 @@ vim.opt.smartindent = true
 vim.opt.wrap = false
 vim.opt.cursorline = true
 vim.opt.termguicolors = true
+vim.opt.background = "dark"
+if pcall(vim.cmd.colorscheme, "catppuccin") then
+  vim.cmd.highlight("Normal guibg=NONE ctermbg=NONE")
+  vim.cmd.highlight("NormalFloat guibg=NONE ctermbg=NONE")
+else
+  vim.cmd.colorscheme("default")
+end
 vim.opt.laststatus = 3
 vim.opt.colorcolumn = ""
 
