@@ -116,9 +116,11 @@ paranccsal ellenőrizheted.
 
 ## Terminál és vágólap
 
-Az Alacritty és a Kitty a JetBrainsMono Nerd Font betűtípust használja,
-14, illetve 16 pontos méretben. A Ghostty 85 × 25 karakteres ablakkal
-és nem villogó blokkkurzorral indul.
+Az Alacritty az Adwaita Mono Regular betűtípust használja 12 pontos
+méretben (GNOME). Más rendszereken telepíteni kell ezt a betűtípust,
+vagy helyben másikat választani, például macOS-en a Menlót.
+A Kitty továbbra is 16 pontos JetBrainsMono Nerd Fontot használ.
+A Ghostty 85 × 25 karakteres ablakkal és nem villogó blokkkurzorral indul.
 
 A Kittyben a `Ctrl Shift Enter` vízszintesen, a `Ctrl Shift N` függőlegesen
 osztja az ablakot. A `Ctrl Shift` és a nyilak a panelek között léptetnek,
