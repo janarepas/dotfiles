@@ -22,7 +22,8 @@ else
   vim.cmd.colorscheme("default")
 end
 vim.opt.laststatus = 3
-vim.opt.colorcolumn = ""
+vim.opt.colorcolumn = "80,120"
+vim.api.nvim_set_hl(0, "ColorColumn", { bg = "#45475a", ctermbg = 60 })
 
 -- Scrolling margins
 vim.opt.scrolloff = 8
