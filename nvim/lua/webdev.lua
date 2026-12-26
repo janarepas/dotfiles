@@ -26,7 +26,9 @@ local servers = {
   },
 }
 
+local completion = require("completion")
 for name, config in pairs(servers) do
+  if completion.enabled then config.capabilities = completion.capabilities end
   config.root_markers = { { "package.json", ".git" } }
   vim.lsp.config(name, config)
   if vim.fn.executable(config.cmd[1]) == 1 then vim.lsp.enable(name) end
@@ -97,9 +99,16 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("K", vim.lsp.buf.hover, "Show documentation")
     map("<leader>rn", vim.lsp.buf.rename, "Rename symbol")
     map("<leader>ca", vim.lsp.buf.code_action, "Code actions")
+    map("<leader>vca", vim.lsp.buf.code_action, "Code actions")
+    map("<leader>vrn", vim.lsp.buf.rename, "Rename symbol")
+    map("<leader>vrr", vim.lsp.buf.references, "References")
+    map("<leader>vws", vim.lsp.buf.workspace_symbol, "Workspace symbols")
+    map("<leader>vd", vim.diagnostic.open_float, "Show diagnostics")
+    vim.keymap.set("i", "<C-h>", vim.lsp.buf.signature_help, { buffer = event.buf, desc = "Signature help" })
     local client = vim.lsp.get_client_by_id(event.data.client_id)
 
-    if client and client:supports_method("textDocument/completion") then
+    if not completion.enabled and not vim.b[event.buf].dotfiles_private_name
+      and client and client:supports_method("textDocument/completion") then
       vim.lsp.completion.enable(true, client.id, event.buf, {
         autotrigger = true,
       })

@@ -18,6 +18,7 @@ tartoznak, így bármelyiket önállóan is beállíthatod.
 A példák Bash vagy Zsh alatt futnak. A programokat külön telepítsd.
 A Neovim alapfunkcióihoz 0.12-es vagy újabb verzió kell.
 Vim (opcionális) használatához legalább 8.2, tmuxhoz legalább 3.2 ajánlott.
+Az Fzf-lua keresőhöz `fzf` és a szövegkereséshez `ripgrep` szükséges.
 
 ```sh
 git clone https://github.com/janarepas/dotfiles.git "$HOME/dotfiles"
@@ -71,32 +72,63 @@ Ehhez Git és GitHub-elérés kell. A verziókat a [telepítő](nvim/lua/pack.lu
 
 A sötét, átlátszó **Catppuccin** témát a Neovim 0.13 tartalmazza. Ha a téma hiányzik, a szerkesztő az alapértelmezett színsémát tölti be.
 
-- **Gitsigns** a sorok mellett jelzi a Git-változásokat.
-- **Telescope** a Plenary segítségével fájlokat keres és előnézetet mutat.
-  Csak az első kereséskor töltődik be.
+- **Gitsigns** jelzi a Git-változásokat; **Fugitive** Git-státuszt és műveleteket ad.
+- **Fzf-lua** fájlokat, buffereket és szöveget keres, előnézettel. Csak az első
+  kereséskor töltődik be; nincs szüksége Nerd Fontra.
+- **nvim-cmp** LSP-, buffer- és fájlútvonal-kiegészítést ad a beépített snippet
+  motorral. Ha a pluginok hiányoznak, a natív LSP-kiegészítés marad.
+- **nvim-lint** opcionális, külső linterszkripteket futtat. Az automatikus
+  ellenőrzés csak külön engedélyezett projektben aktív.
+
+A korábbi Telescope/Plenary telepítésről váltáskor zárd be a Neovimet,
+és helyezd át a két régi plugin könyvtárát a Neovim `site/pack` fáján kívülre
+(mentésként), mielőtt újra elindítod. Futtasd a `:DotfilesInstallPlugins`
+parancsot, majd indítsd újra a Neovimet.
 
 ### Fájlkeresés és gyorsbillentyűk
 
 A projekt könyvtárában indítsd el az `nvim .` parancsot. Normál módban
-nyomd meg egymás után a szóközt és a `p`-t. Írj be néhány betűt a fájlnévből,
-a nyilakkal válassz, majd nyomj Entert. Az Esc bezárja a keresőt.
-Telescope nélkül a beépített `:find` indul.
+nyomd meg egymás után a szóközt, a `p`-t és az `f`-et. Írj be néhány betűt
+a fájlnévből, a nyilakkal válassz, majd nyomj Entert. Az Esc bezárja a keresőt.
+Fzf nélkül a fájlkereséshez a beépített `:find` indul.
 
 | Billentyű | Művelet | Hol működik? |
 | --- | --- | --- |
 | `Space w` / `Space q` | Mentés / ablak bezárása | Vim és Neovim |
 | `Space e` / `Space h` | Fájlböngésző / kereséskiemelés törlése | Vim és Neovim |
 | `jk` vagy `jj` | Vissza normál módba gépelés közben | Vim és Neovim |
-| `Space p` | Projektfájl keresése | Neovim |
-| `Space f` | Kézi formázás Prettierrel | Neovim |
+| `Space pf` / `Ctrl+p` | Projektfájlok / Git-fájlok | Fzf-lua |
+| `Space ps` / `Space pws` / `Space pWs` | Projekt szövegkeresés / szó / WORD | Fzf-lua |
+| `Space pb` / `Space vh` | Bufferek / súgó keresése | Fzf-lua |
+| `Space pv` | Fájlböngésző | Neovim |
+| `Space gs` | Git-státusz | Fugitive |
+| `Ctrl+d` / `Ctrl+u` | Fél oldal görgetése középre | Neovim |
+| `J` / `K` (visual) | Kijelölt sorok mozgatása | Neovim |
+| `Space p` (visual) / `Space d` | Beillesztés / törlés a yank regiszter megőrzésével | Neovim |
+| `Space u` / `Space W` | Undo fa / sortörés váltása | Neovim |
+| `Ctrl+j` / `Ctrl+k` | Előző / következő quickfix elem | Neovim |
+| `Space j` / `Space k` | Előző / következő location elem | Neovim |
+| `Space s` | Kurzor alatti szó cseréje | Neovim |
+| `Space y` / `Space Y` | Másolás a rendszer vágólapjára | Neovim |
+| `Space f` / `Space vl` | Kézi formázás / lint | Neovim |
+| `Ctrl+n` / `Ctrl+p`, `Ctrl+y` (insert) | Kiegészítés választása, elfogadása | nvim-cmp |
 | `gd` / `K` | Definíció / dokumentáció | Neovim aktív nyelvi szerverrel |
-| `Space rn` / `Space ca` | Átnevezés / kódműveletek | Neovim aktív nyelvi szerverrel |
+| `Space rn` / `Space vrn` / `Space ca` / `Space vca` | Átnevezés / kódműveletek | Neovim aktív nyelvi szerverrel |
+| `Space vrr` / `Space vws` / `Space vd` | Referenciák / workspace szimbólumok / diagnosztika | Neovim aktív nyelvi szerverrel |
 
 ### Webfejlesztés
 
 A [beépített LSP beállításai](nvim/lua/webdev.lua) automatikusan indítják
 az elérhető HTML-, CSS-, JSON- és JavaScript/TypeScript-szervereket.
 A Prettier kézzel indítható. Mentéskor a kód formázása változatlan marad.
+
+A `:Lint` (vagy `Space vl`) egyszer futtatja a fájltípushoz tartozó
+ellenőrzőt, ha telepítve van. Bash/sh: ShellCheck; Python: Ruff; JS/TS:
+ESLint; CSS/SCSS: Stylelint. Az ESLint és Stylelint projektfüggő eszközök:
+a helyi `node_modules/.bin` példányt vagy a PATH-on elérhető binárist
+használják. Csak megbízható projektben futtasd, mert projektkódot tölthetnek be.
+A `:LintEnable` a jelenlegi projektben, a Neovim-munkamenet végéig
+engedélyezi a mentéskori lintelést; `:LintDisable` kikapcsolja.
 
 <details>
 <summary>Webes eszközök telepítése Node.js és npm segítségével</summary>
