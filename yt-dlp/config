@@ -1,4 +1,10 @@
---js-runtimes deno:/Users/jrepas/.pkgx/deno.land/v2.9.7/bin/deno
+# JavaScript runtime
+--js-runtimes deno
+
+# Video and audio quality
 -f "bestvideo+bestaudio/best"
 --merge-output-format mp4
+
+# Output
 -o "%(title)s.%(ext)s"
+--no-overwrites
