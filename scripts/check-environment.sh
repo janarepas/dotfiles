@@ -1,7 +1,7 @@
 #!/bin/sh
 # Read-only diagnostics; no package installation or configuration changes.
 failed=0
-for tool in git nvim vim tmux infocmp; do
+for tool in git nvim tmux infocmp; do
   if command -v "$tool" >/dev/null 2>&1; then
     echo "OK: $tool"
   else
@@ -9,6 +9,12 @@ for tool in git nvim vim tmux infocmp; do
     failed=1
   fi
 done
+
+if command -v vim >/dev/null 2>&1; then
+  echo "OK: vim (opcionális)"
+else
+  echo "INFO: vim nincs telepítve (opcionális)"
+fi
 
 if command -v nvim >/dev/null 2>&1; then
   if NVIM_LOG_FILE=/dev/null nvim --headless -u NONE -i NONE \

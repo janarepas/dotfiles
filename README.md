@@ -11,12 +11,13 @@ tartoznak, így bármelyiket önállóan is beállíthatod.
 | Parancssor | [Fish prompt](fish/functions/fish_prompt.fish) · [tmux](tmux/tmux.conf) |
 | Böngészés és média | [qutebrowser](qutebrowser/config.py) · [yt-dlp](yt-dlp/config) |
 | Egér és billentyűzet | [OpenLogi-minta](openlogi/config.example.toml) |
+| Letöltéskezelés | [Transmission daemon (Arch Linux)](transmission/README.md) |
 
 ## Gyors kezdés
 
 A példák Bash vagy Zsh alatt futnak. A programokat külön telepítsd.
 A Neovim alapfunkcióihoz 0.12-es vagy újabb verzió kell.
-Vimhez legalább 8.2, tmuxhoz legalább 3.2 ajánlott.
+Vim (opcionális) használatához legalább 8.2, tmuxhoz legalább 3.2 ajánlott.
 
 ```sh
 git clone https://github.com/janarepas/dotfiles.git "$HOME/dotfiles"
@@ -116,8 +117,8 @@ paranccsal ellenőrizheted.
 
 ## Terminál és vágólap
 
-Az Alacritty és a Kitty az Adwaita Mono betűtípust használja 12 pontos
-méretben, 75%-os háttéropacitással. Más rendszereken telepíteni kell ezt
+Az Alacritty, a Kitty és a Ghostty az Adwaita Mono betűtípust használja
+12 pontos méretben, 75%-os háttéropacitással. Más rendszereken telepíteni kell ezt
 a betűtípust, vagy helyben másikat választani, például macOS-en a Menlót.
 A Ghostty 85 × 25 karakteres ablakkal és nem villogó blokkkurzorral indul.
 
@@ -160,6 +161,8 @@ A `:config-source` újratölti a beállításokat. A `,g` a GitHubon, a `,y`
 a YouTube-on keres, a `,v` az aktuális címet adja át az mpv-nek.
 A helyi `autoconfig.yml` után a közös beállítások érvényesülnek.
 A könyvjelzőket, webhelyengedélyeket és munkameneteket tartsd helyben.
+macOS-en a `,p` a Passwords alkalmazást nyitja meg, ha elérhető;
+régebbi rendszeren a Keychain Access alkalmazást használja, ha telepítve van.
 
 A yt-dlp profil a legjobb külön video- és hangsávot választja, ha elérhetők.
 Az összeillesztéshez FFmpeg kell. A konfiguráció Linuxon és macOS-en is
@@ -168,6 +171,13 @@ A meglévő fájlokat nem írja felül. Az MP4 konténert összeillesztéskor
 használja, automatikus átkódolás nélkül.
 A [beállítást](yt-dlp/config) a gyors kezdésnél megadott segédfüggvénnyel
 csatolhatod: `link_dotfile yt-dlp/config "$cfg/yt-dlp/config"`.
+
+## Transmission (Arch Linux)
+
+A [Transmission daemon profil](transmission/README.md) külön telepítővel
+alkalmazható. Először a `bash transmission/install.sh --dry-run` paranccsal
+ellenőrizd a módosításokat. A tényleges alkalmazás előtt állítsd le a daemont.
+Az élő beállításokat, hitelesítési adatokat és mentéseket tartsd helyben.
 
 ## Érzékeny fájlok
 

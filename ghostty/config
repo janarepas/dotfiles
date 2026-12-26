@@ -1,5 +1,6 @@
-background-opacity = 0.95
-font-size = 16
+background-opacity = 0.75
+font-family = Adwaita Mono
+font-size = 12
 
 window-width = 85
 window-height = 25

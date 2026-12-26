@@ -29,7 +29,14 @@ config.bind(",g", "cmd-set-text -s :open gh")
 config.bind(",y", "cmd-set-text -s :open yt")
 
 if sys.platform == "darwin":
-    config.bind(",p", "spawn /usr/bin/open -a /System/Applications/Passwords.app")
+    # Passwords is a separate app on newer macOS; older versions have Keychain Access.
+    password_app = next((path for path in (
+        Path("/System/Applications/Passwords.app"),
+        Path("/System/Applications/Utilities/Keychain Access.app"),
+        Path("/Applications/Utilities/Keychain Access.app"),
+    ) if path.is_dir()), None)
+    if password_app is not None:
+        config.bind(",p", "spawn /usr/bin/open -a " + shlex.quote(str(password_app)))
     # Familiar macOS browser shortcuts, on pages and inside input fields.
     mac_bindings = {
         "<Meta-t>": "open -t",

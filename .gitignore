@@ -16,3 +16,16 @@
 # Track yt-dlp configuration only; keep cookies and download state local.
 /yt-dlp/*
 !/yt-dlp/config
+
+# Editor history and local recovery state.
+.netrwhist
+.viminfo
+*.shada
+*.shada.tmp.*
+*.un~
+
+# Keep live Transmission state and backups out of the repository.
+/transmission/*
+!/transmission/README.md
+!/transmission/install.sh
+!/transmission/settings.json
