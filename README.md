@@ -116,10 +116,9 @@ paranccsal ellenőrizheted.
 
 ## Terminál és vágólap
 
-Az Alacritty az Adwaita Mono Regular betűtípust használja 12 pontos
-méretben (GNOME). Más rendszereken telepíteni kell ezt a betűtípust,
-vagy helyben másikat választani, például macOS-en a Menlót.
-A Kitty továbbra is 16 pontos JetBrainsMono Nerd Fontot használ.
+Az Alacritty és a Kitty az Adwaita Mono betűtípust használja 12 pontos
+méretben, 75%-os háttéropacitással. Más rendszereken telepíteni kell ezt
+a betűtípust, vagy helyben másikat választani, például macOS-en a Menlót.
 A Ghostty 85 × 25 karakteres ablakkal és nem villogó blokkkurzorral indul.
 
 A Kittyben a `Ctrl Shift Enter` vízszintesen, a `Ctrl Shift N` függőlegesen
