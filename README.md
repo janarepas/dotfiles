@@ -162,9 +162,12 @@ A helyi `autoconfig.yml` után a közös beállítások érvényesülnek.
 A könyvjelzőket, webhelyengedélyeket és munkameneteket tartsd helyben.
 
 A yt-dlp profil a legjobb külön video- és hangsávot választja, ha elérhetők.
-Az összeillesztéshez FFmpeg kell. A Deno útvonala gépfüggő, ezért a
-[beállítást](yt-dlp/config) másold a `$cfg/yt-dlp/config` fájlba, és
-az első sorban add meg a helyi `deno` útvonalát.
+Az összeillesztéshez FFmpeg kell. A konfiguráció Linuxon és macOS-en is
+használható, ha a `deno` a `PATH` változón keresztül elérhető.
+A meglévő fájlokat nem írja felül. Az MP4 konténert összeillesztéskor
+használja, automatikus átkódolás nélkül.
+A [beállítást](yt-dlp/config) a gyors kezdésnél megadott segédfüggvénnyel
+csatolhatod: `link_dotfile yt-dlp/config "$cfg/yt-dlp/config"`.
 
 ## Érzékeny fájlok
 
