@@ -236,9 +236,11 @@ RunShellCommand = "/usr/bin/gtk-launch org.gnome.Characters"
 CustomShortcut = "PrintScreen"
 
 [devices."unit:EXAMPLE_1"]
-dpi = 800
-scroll_resolution = "low"
-dpi_presets = [1600]
+dpi = 1200
+scroll_resolution = "high"
+dpi_presets = [800, 1200, 1600]
+thumbwheel_sensitivity = 20
+smooth_wheel = true
 
 [devices."unit:EXAMPLE_1".identity]
 display_name = "MX Master 3"
@@ -345,7 +347,7 @@ size = "small"
 
 [devices."unit:EXAMPLE_1".smartshift]
 mode = "ratchet"
-auto_disengage = 45
+auto_disengage = 30
 tunable_torque = 0
 
 [devices."unit:EXAMPLE_1".action_ring.default.slots.TopRight]
