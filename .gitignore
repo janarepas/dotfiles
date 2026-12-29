@@ -29,3 +29,4 @@
 !/transmission/README.md
 !/transmission/install.sh
 !/transmission/settings.json
+!/transmission/transmission-daemon.service

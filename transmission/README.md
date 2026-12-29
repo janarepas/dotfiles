@@ -3,9 +3,11 @@
 A Transmission 4.1.x felhasználói daemonhoz készült, szelektált konfiguráció. Nem teljes settings.json-mentés, nem symlink.
 
 - 80 MB/s feltöltési korlát (1000/1000 Mbit/s kapcsolathoz kiindulási érték), korlátlan letöltés.
-- 200 globális peer, 50 peer/torrent alapérték, 2 aktív letöltés, 16 MiB cache.
-- 51413-as fix peer port, automatikus UPnP/NAT-PMP portleképezés, preferált titkosítás, 3.0 seed ratio.
+- 200 globális peer, 40 peer/torrent alapérték, 2 aktív letöltés, 16 MiB cache.
+- 51413-as fix peer port, automatikus UPnP/NAT-PMP portleképezés, preferált titkosítás, 50.0 seed ratio.
 - A webes RPC csak helyi gépen figyel. A telepítő a meglévő RPC-hitelesítési adatokat megőrzi.
+
+- µTP engedélyezve, elakadt torrent felismerése 30 perc után, seed queue kikapcsolva.
 
 ## Telepítés
 
@@ -30,7 +32,35 @@ A szkript csak a sablonban lévő kulcsokat írja felül, egyéb kulcsokat és t
 A 4.1-es alapértelmezett kötőjeles kulcsformátumot használjuk; észlelt új formátum esetén kézi migráció szükséges.
 Ha a daemon futás közben írja a fájlt vagy újraindul egy szolgáltatásból, ne alkalmazd, amíg biztosan le nem állt.
 
-Indítsd el újra a daemont, majd ellenőrizd:
+## Systemd user service
+
+A szolgáltatásfájl telepítése a repó gyökeréből:
+
+```bash
+mkdir -p ~/.config/systemd/user
+cp -i transmission/transmission-daemon.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now transmission-daemon.service
+```
+
+A daemon a ~/.config/transmission-daemon könyvtárat használja.
+Hiba esetén 5 másodperc után automatikusan újraindul.
+
+Konfiguráció alkalmazása előtt:
+
+```bash
+systemctl --user stop transmission-daemon.service
+```
+
+Konfiguráció alkalmazása után:
+
+```bash
+systemctl --user start transmission-daemon.service
+```
+
+## Ellenőrzés
+
+Ellenőrizd a daemon működését:
 
 ```bash
 transmission-remote -si
@@ -40,6 +70,6 @@ ss -lntup | grep -E '51413|9091'
 A 9091-es RPC-portot ne továbbítsd az internetre. A peer port külső elérhetőségét a Transmission `port_test` RPC-metódusával IPv4/IPv6 szerint ellenőrizheted.
 Lásd: https://github.com/transmission/transmission/blob/main/docs/rpc-spec.md#44-port-checking
 
-A 80 MB/s értéket a tényleges hálózati teljesítményhez igazítsd, főleg Wi-Fi kapcsolaton. Az új torrentek peer limitje 50; már meglévő torrentekhez a limit külön is módosítható. A tényleges külső portelérhetőség router- és szolgáltatófüggő.
+A 80 MB/s értéket a tényleges hálózati teljesítményhez igazítsd, főleg Wi-Fi kapcsolaton. Az új torrentek peer limitje 40; már meglévő torrentekhez a limit külön is módosítható. A tényleges külső portelérhetőség router- és szolgáltatófüggő.
 
 A repóban nincs torrentlista, resume, statisztika, privát cím, jelszó vagy token. Ne commitold a daemon élő konfigurációs fájlját vagy biztonsági mentéseit.

@@ -8,12 +8,12 @@
   "encryption": 1,
   "lpd-enabled": true,
   "peer-limit-global": 200,
-  "peer-limit-per-torrent": 50,
+  "peer-limit-per-torrent": 40,
   "peer-port": 51413,
   "peer-port-random-on-start": false,
   "pex-enabled": true,
   "port-forwarding-enabled": true,
-  "ratio-limit": 3.0,
+  "ratio-limit": 50.0,
   "ratio-limit-enabled": true,
   "rpc-bind-address": "127.0.0.1",
   "rpc-enabled": true,
@@ -23,5 +23,9 @@
   "speed-limit-down-enabled": false,
   "speed-limit-up": 80000,
   "speed-limit-up-enabled": true,
-  "upload-slots-per-torrent": 8
+  "upload-slots-per-torrent": 8,
+  "utp-enabled": true,
+  "queue-stalled-enabled": true,
+  "queue-stalled-minutes": 30,
+  "seed-queue-enabled": false
 }

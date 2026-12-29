@@ -1,0 +1,12 @@
+[Unit]
+Description=Transmission BitTorrent Daemon
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/transmission-daemon -f -g %h/.config/transmission-daemon
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
