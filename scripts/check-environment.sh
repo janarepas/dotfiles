@@ -16,6 +16,26 @@ else
   echo "INFO: vim nincs telepítve (opcionális)"
 fi
 
+# Optional Vim capabilities
+if command -v vim >/dev/null 2>&1; then
+  vim --version | head -n 1
+
+  if vim --version | grep -q '+clipboard_provider'; then
+    echo 'OK: Vim clipboard provider'
+  else
+    echo 'INFO: Vim clipboard provider nem érhető el'
+  fi
+fi
+
+# Optional search tools
+for tool in fzf rg; do
+  if command -v "$tool" >/dev/null 2>&1; then
+    echo "OK: $tool (opcionális)"
+  else
+    echo "INFO: $tool hiányzik (opcionális)"
+  fi
+done
+
 if command -v nvim >/dev/null 2>&1; then
   if NVIM_LOG_FILE=/dev/null nvim --headless -u NONE -i NONE \
     '+if !has("nvim-0.12") | cquit 1 | endif' +qa; then

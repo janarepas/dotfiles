@@ -19,9 +19,9 @@ if has('termguicolors')
   set termguicolors
 endif
 set background=dark
-colorscheme tokyonight-night
+colorscheme catppuccin_mocha
 
-" Match Neovim's transparent TokyoNight background.
+" Match Neovim's transparent Catppuccin background.
 highlight Normal guibg=NONE ctermbg=NONE
 highlight NormalNC guibg=NONE ctermbg=NONE
 highlight SignColumn guibg=NONE ctermbg=NONE
@@ -128,3 +128,250 @@ augroup DotfilesPrivacy
   autocmd!
   autocmd BufReadPre,BufNewFile,BufFilePost,BufWritePre * call <SID>ProtectSensitiveBuffer()
 augroup END
+
+" Wayland clipboard provider (Vim 9.2+)
+if has('clipboard_provider') && exists('+clipmethod')
+  function! s:ClipboardAvailable() abort
+    return !empty($WAYLAND_DISPLAY)
+          \ && executable('wl-copy')
+          \ && executable('wl-paste')
+  endfunction
+
+  function! s:ClipboardCopy(reg, type, lines) abort
+    let l:cmd = 'wl-copy'
+    if a:reg ==# '*'
+      let l:cmd .= ' -p'
+    endif
+    let l:text = join(a:lines, "\n")
+    if a:type ==# 'V'
+      let l:text .= "\n"
+    endif
+    silent call system(l:cmd, l:text)
+  endfunction
+
+  function! s:ClipboardPaste(reg) abort
+    let l:cmd = 'wl-paste --no-newline --type "text/plain;charset=utf-8"'
+    if a:reg ==# '*'
+      let l:cmd .= ' -p'
+    endif
+    silent let l:text = system(l:cmd)
+    if v:shell_error
+      return ['v', []]
+    endif
+
+    let l:type = l:text =~# "\n$" ? 'V' : 'v'
+    let l:lines = split(l:text, "\n", 1)
+
+    if l:type ==# 'V'
+      call remove(l:lines, -1)
+    endif
+
+    return [l:type, l:lines]
+  endfunction
+
+  let v:clipproviders['wl_clipboard'] = {
+        \ 'available': function('s:ClipboardAvailable'),
+        \ 'copy': {
+        \   '+': function('s:ClipboardCopy'),
+        \   '*': function('s:ClipboardCopy')
+        \ },
+        \ 'paste': {
+        \   '+': function('s:ClipboardPaste'),
+        \   '*': function('s:ClipboardPaste')
+        \ }
+        \ }
+
+  if s:ClipboardAvailable()
+    set clipmethod^=wl_clipboard
+  endif
+endif
+
+if has('unnamedplus') || (exists('v:clipmethod') && v:clipmethod ==# 'wl_clipboard')
+  set clipboard+=unnamedplus
+  nnoremap <Leader>y "+y
+  xnoremap <Leader>y "+y
+  nnoremap <Leader>Y "+Y
+endif
+
+" Shared editing settings with Neovim
+set signcolumn=yes
+set colorcolumn=80,120
+set splitbelow
+set splitright
+set timeoutlen=350
+set isfname+=@-@
+set wildignore+=*/node_modules/*,*/.git/*,*/.venv/*
+set laststatus=2
+
+highlight ColorColumn guibg=#45475a ctermbg=60
+
+" Shared keymaps with Neovim
+nnoremap <silent> <Leader>pv :Explore<CR>
+nnoremap <silent> <Leader>W :setlocal wrap!<CR>
+
+inoremap <C-c> <Esc>
+
+xnoremap <silent> J :m '>+1<CR>gv=gv
+xnoremap <silent> K :m '<-2<CR>gv=gv
+
+nnoremap J mzJ`z
+nnoremap <C-d> <C-d>zz
+nnoremap <C-u> <C-u>zz
+nnoremap n nzzzv
+nnoremap N Nzzzv
+
+xnoremap <Leader>p "_dP
+nnoremap <Leader>d "_d
+xnoremap <Leader>d "_d
+
+nnoremap <silent> <C-k> :cnext<CR>zz
+nnoremap <silent> <C-j> :cprev<CR>zz
+nnoremap <silent> <Leader>k :lnext<CR>zz
+nnoremap <silent> <Leader>j :lprev<CR>zz
+
+nnoremap <Leader>s :%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>
+
+" Project root detection
+function! s:ProjectRoot() abort
+  let l:dir = expand('%:p:h')
+  if empty(l:dir) || !isdirectory(l:dir)
+    let l:dir = getcwd()
+  endif
+
+  while 1
+    if isdirectory(l:dir . '/.git')
+          \ || filereadable(l:dir . '/.git')
+          \ || filereadable(l:dir . '/package.json')
+      return l:dir
+    endif
+
+    let l:parent = fnamemodify(l:dir, ':h')
+    if l:parent ==# l:dir
+      break
+    endif
+    let l:dir = l:parent
+  endwhile
+
+  return getcwd()
+endfunction
+
+" FZF file search
+if executable('fzf')
+  let g:fzf_layout = {'window': {'width': 0.9, 'height': 0.8}}
+
+  function! s:FindFiles() abort
+    let l:spec = {'dir': s:ProjectRoot(), 'sink': 'edit'}
+    if executable('rg')
+      let l:spec.source = 'rg --files --hidden -g "!.git" -g "!node_modules" -g "!.venv"'
+    endif
+    call fzf#run(fzf#wrap(l:spec))
+  endfunction
+
+  function! s:GitFiles() abort
+    let l:root = s:ProjectRoot()
+    if !executable('git') || (!isdirectory(l:root . '/.git') && !filereadable(l:root . '/.git'))
+      call s:FindFiles()
+      return
+    endif
+    call fzf#run(fzf#wrap({
+          \ 'source': 'git ls-files',
+          \ 'dir': l:root,
+          \ 'sink': 'edit'
+          \ }))
+  endfunction
+
+  nnoremap <silent> <Leader>pf :call <SID>FindFiles()<CR>
+  nnoremap <silent> <C-p> :call <SID>GitFiles()<CR>
+endif
+
+" Live content search with ripgrep and FZF
+if executable('fzf') && executable('rg')
+  function! s:OpenGrepResult(result) abort
+    let l:match = matchlist(a:result, '^\(.\{-}\):\(\d\+\):\(\d\+\):')
+    if !empty(l:match)
+      execute 'edit ' . fnameescape(l:match[1])
+      call cursor(str2nr(l:match[2]), str2nr(l:match[3]))
+      normal! zz
+    endif
+  endfunction
+
+  function! s:LiveGrep(query) abort
+    let l:cmd = 'rg --column --line-number --no-heading --color=never --smart-case --hidden -g "!.git" -g "!node_modules" -g "!.venv" -- '
+    let l:options = [
+          \ '--disabled',
+          \ '--query', a:query,
+          \ '--prompt', 'Grep> ',
+          \ '--bind', 'change:reload:' . l:cmd . '{q} || true'
+          \ ]
+
+    call fzf#run(fzf#wrap({
+          \ 'source': empty(a:query) ? 'true' : l:cmd . shellescape(a:query) . ' || true',
+          \ 'dir': s:ProjectRoot(),
+          \ 'sink': function('s:OpenGrepResult'),
+          \ 'options': l:options
+          \ }))
+  endfunction
+
+  nnoremap <silent> <Leader>ps :call <SID>LiveGrep('')<CR>
+  nnoremap <silent> <Leader>pws :call <SID>LiveGrep(expand('<cword>'))<CR>
+  nnoremap <silent> <Leader>pWs :call <SID>LiveGrep(expand('<cWORD>'))<CR>
+endif
+
+" FZF buffers and help
+if executable('fzf')
+  function! s:OpenBuffer(result) abort
+    let l:id = matchstr(a:result, '^\d\+')
+    if !empty(l:id)
+      execute 'buffer ' . str2nr(l:id)
+    endif
+  endfunction
+
+  function! s:FindBuffers() abort
+    let l:buffers = []
+    for l:buf in getbufinfo({'buflisted': 1})
+      let l:name = empty(l:buf.name) ? '[No Name]' : l:buf.name
+      call add(l:buffers, printf('%d  %s', l:buf.bufnr, l:name))
+    endfor
+
+    call fzf#run(fzf#wrap({
+          \ 'source': l:buffers,
+          \ 'sink': function('s:OpenBuffer'),
+          \ 'options': ['--prompt', 'Buffers> ']
+          \ }))
+  endfunction
+
+  function! s:OpenHelp(topic) abort
+    execute 'help ' . fnameescape(a:topic)
+  endfunction
+
+  function! s:FindHelp() abort
+    call fzf#run(fzf#wrap({
+          \ 'source': getcompletion('', 'help'),
+          \ 'sink': function('s:OpenHelp'),
+          \ 'options': ['--prompt', 'Help> ']
+          \ }))
+  endfunction
+
+  nnoremap <silent> <Leader>pb :call <SID>FindBuffers()<CR>
+  nnoremap <silent> <Leader>vh :call <SID>FindHelp()<CR>
+endif
+
+" Lightweight Git integration
+if executable('git') && has('terminal')
+  function! s:GitStatus() abort
+    let l:root = s:ProjectRoot()
+    botright new
+    call term_start(['git', '-C', l:root, 'status', '--short', '--branch'],
+          \ {'curwin': 1})
+  endfunction
+
+  function! s:GitDiff() abort
+    let l:root = s:ProjectRoot()
+    botright new
+    call term_start(['git', '-C', l:root, '--no-pager', 'diff'],
+          \ {'curwin': 1})
+  endfunction
+
+  nnoremap <silent> <Leader>gs :call <SID>GitStatus()<CR>
+  nnoremap <silent> <Leader>gd :call <SID>GitDiff()<CR>
+endif
