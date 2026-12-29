@@ -1,0 +1,63 @@
+add_newline = false
+
+format = """
+$directory\
+$git_branch\
+$git_status\
+$python\
+$nodejs\
+$rust\
+$cmd_duration\
+$character"""
+
+[directory]
+style = "bold #80b5a7"
+truncation_length = 3
+truncate_to_repo = true
+format = "[$path]($style) "
+
+[git_branch]
+symbol = " "
+style = "#c6a0d4"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "#e06c75"
+format = "[$all_status$ahead_behind]($style) "
+untracked = "?"
+modified = "!"
+staged = "+"
+deleted = "−"
+renamed = "»"
+stashed = "≡"
+conflicted = "="
+ahead = "↑"
+behind = "↓"
+diverged = "↕"
+
+[python]
+symbol = " "
+style = "#e5c07b"
+version_format = "${raw}"
+format = '[$symbol$version( \($virtualenv\))]($style) '
+
+[nodejs]
+symbol = " "
+style = "#98c379"
+version_format = "${raw}"
+format = "[$symbol$version]($style) "
+
+[rust]
+symbol = " "
+style = "#d19a66"
+version_format = "${raw}"
+format = "[$symbol$version]($style) "
+
+[cmd_duration]
+min_time = 2000
+style = "#9299a3"
+format = "[$duration]($style) "
+
+[character]
+success_symbol = "[❯](bold #98c379)"
+error_symbol = "[❯](bold #e06c75)"
