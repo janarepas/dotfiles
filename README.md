@@ -1,14 +1,13 @@
 # Dotfiles
 
 Saját fejlesztői környezetem Linuxon és macOS-en. Vimben és Neovimben
-ugyanazokat az alapbillentyűket használom. A terminálokhoz külön profilok
-tartoznak, így bármelyiket önállóan is beállíthatod.
+ugyanazokat az alapbillentyűket használom. Terminálemulátorként Alacrittyt, promptként Starshipet használok.
 
 | Terület | Konfiguráció |
 | --- | --- |
 | Szerkesztők | [Neovim](nvim/) – Catppuccin · [Vim](vim/vimrc) – Tokyo Night |
-| Terminálok | [Alacritty](alacritty/) · [Ghostty](ghostty/config) · [Kitty](kitty/kitty.conf) · [macOS Terminal](terminal/com.apple.Terminal.plist) |
-| Parancssor | [Fish prompt](fish/functions/fish_prompt.fish) · [tmux](tmux/tmux.conf) |
+| Terminál | [Alacritty](alacritty/) |
+| Parancssor | [Starship](starship/starship.toml) · [Fish prompt](fish/functions/fish_prompt.fish) · [tmux](tmux/tmux.conf) |
 | Böngészés és média | [qutebrowser](qutebrowser/config.py) · [yt-dlp](yt-dlp/config) |
 | Egér és billentyűzet | [OpenLogi-minta](openlogi/config.example.toml) |
 | Letöltéskezelés | [Transmission daemon (Arch Linux)](transmission/README.md) |
@@ -55,8 +54,7 @@ link_dotfile vim/vimrc "$HOME/.vimrc"
 link_dotfile tmux/tmux.conf "$HOME/.tmux.conf"
 link_dotfile fish/functions/fish_prompt.fish "$cfg/fish/functions/fish_prompt.fish"
 link_dotfile alacritty/alacritty.toml "$cfg/alacritty/alacritty.toml"
-link_dotfile ghostty/config "$cfg/ghostty/config"
-link_dotfile kitty/kitty.conf "$cfg/kitty/kitty.conf"
+link_dotfile starship/starship.toml "$cfg/starship.toml"
 ```
 
 A linkeken keresztül végzett módosítások a repóba kerülnek. Ha áthelyezed
@@ -149,15 +147,14 @@ paranccsal ellenőrizheted.
 
 ## Terminál és vágólap
 
-Az Alacritty, a Kitty és a Ghostty az Adwaita Mono betűtípust használja
-12 pontos méretben, 75%-os háttéropacitással. Más rendszereken telepíteni kell ezt
-a betűtípust, vagy helyben másikat választani, például macOS-en a Menlót.
-A Ghostty 85 × 25 karakteres ablakkal és nem villogó blokkkurzorral indul.
+Az Alacritty az Adwaita Mono betűtípust használja
+12 pontos méretben, 90%-os háttéropacitással.
 
-A Kittyben a `Ctrl Shift Enter` vízszintesen, a `Ctrl Shift N` függőlegesen
-osztja az ablakot. A `Ctrl Shift` és a nyilak a panelek között léptetnek,
-a `Ctrl Alt` és a nyilak átméreteznek. Az Alacritty saját billentyűkódjaihoz
-külön [tmux-profil](alacritty/tmux.conf) tartozik. Ez a `~/dotfiles` útvonalat használja.
+Az Alacrittyhez külön [tmux-profil](alacritty/tmux.conf) tartozik.
+
+A [Starship](starship/starship.toml) egységes promptot biztosít.
+Bash alatt a `~/.bashrc` fájlban aktiválható az
+`eval "$(starship init bash)"` paranccsal.
 
 A [közös tmux-profil](tmux/tmux.conf) a `tmux-256color` bejegyzést használja,
 ha elérhető, egyébként a `screen-256color` bejegyzést. SSH-n a távoli gépen

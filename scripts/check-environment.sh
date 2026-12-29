@@ -62,19 +62,4 @@ case "$(uname -s)" in
     ;;
 esac
 
-ghostty_bin=$(command -v ghostty 2>/dev/null || :)
-if [ -z "$ghostty_bin" ] && [ -x /Applications/Ghostty.app/Contents/MacOS/ghostty ]; then
-  ghostty_bin=/Applications/Ghostty.app/Contents/MacOS/ghostty
-fi
-if [ -n "$ghostty_bin" ]; then
-  if "$ghostty_bin" +validate-config; then
-    echo 'OK: Ghostty konfiguráció'
-  else
-    echo 'HIBA: Ghostty konfiguráció'
-    failed=1
-  fi
-else
-  echo 'INFO: Ghostty nincs telepítve vagy nincs a PATH-ban'
-fi
-
 exit "$failed"
