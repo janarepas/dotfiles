@@ -260,7 +260,9 @@ if executable('fzf')
   let g:fzf_layout = {'window': {'width': 0.9, 'height': 0.8}}
 
   function! s:FindFiles() abort
-    let l:spec = {'dir': s:ProjectRoot(), 'sink': 'edit'}
+    let l:spec = {'dir': s:ProjectRoot(), 'sink': 'edit',
+          \ 'options': ['--preview', 'sed -n "1,200p" -- {}',
+          \ '--preview-window', 'right:50%']}
     if executable('rg')
       let l:spec.source = 'rg --files --hidden -g "!.git" -g "!node_modules" -g "!.venv"'
     endif
@@ -276,7 +278,9 @@ if executable('fzf')
     call fzf#run(fzf#wrap({
           \ 'source': 'git ls-files',
           \ 'dir': l:root,
-          \ 'sink': 'edit'
+          \ 'sink': 'edit',
+          \ 'options': ['--preview', 'sed -n "1,200p" -- {}',
+          \ '--preview-window', 'right:50%']
           \ }))
   endfunction
 
@@ -375,3 +379,151 @@ if executable('git') && has('terminal')
   nnoremap <silent> <Leader>gs :call <SID>GitStatus()<CR>
   nnoremap <silent> <Leader>gd :call <SID>GitDiff()<CR>
 endif
+
+" Cursor shape: match Neovim
+set guicursor=n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50
+
+if &term =~# 'alacritty\|xterm\|tmux\|screen'
+  let &t_SI = "\<Esc>[6 q"
+  let &t_EI = "\<Esc>[2 q"
+  let &t_SR = "\<Esc>[4 q"
+endif
+
+" Highlight yanked text for 150 ms, matching Neovim.
+if exists('##TextYankPost') && exists('*timer_start')
+  function! s:HighlightYank() abort
+    if v:event.operator !=# 'y'
+          \ || exists('b:dotfiles_private_name')
+      return
+    endif
+
+    let l:start = getpos("'[")
+    let l:end = getpos("']")
+    let l:pattern = '\%>' . (l:start[1] - 1) . 'l'
+          \ . '\%<' . (l:end[1] + 1) . 'l'
+
+    if v:event.regtype ==# 'v'
+      let l:pattern = '\%>' . (l:start[1] - 1) . 'l'
+            \ . '\%<' . (l:end[1] + 1) . 'l'
+            \ . '\%(\%>' . l:start[1] . 'l\|\%>' . (l:start[2] - 1) . 'c\)'
+            \ . '\%(\%<' . l:end[1] . 'l\|\%<' . (l:end[2] + 1) . 'c\)'
+    elseif v:event.regtype !=# 'V'
+      return
+    endif
+
+    let l:win = win_getid()
+    let l:id = matchadd('IncSearch', l:pattern)
+    call timer_start(150, {timer -> win_id2tabwin(l:win)[0] > 0 ? matchdelete(l:id, l:win) : 0})
+  endfunction
+
+  augroup DotfilesYank
+    autocmd!
+    autocmd TextYankPost * call <SID>HighlightYank()
+  augroup END
+endif
+
+" Shared automatic editing conveniences
+augroup DotfilesEditing
+  autocmd!
+  autocmd FileType markdown setlocal wrap
+  autocmd BufReadPost * call <SID>RestoreCursor()
+augroup END
+
+function! s:RestoreCursor() abort
+  if &buftype !=# '' || exists('b:dotfiles_private_name')
+    return
+  endif
+
+  let l:pos = getpos("'\"")
+  if l:pos[1] > 0 && l:pos[1] <= line('$')
+    call setpos('.', l:pos)
+  endif
+endfunction
+
+" Native completion
+set completeopt=menu,menuone,noselect
+set complete=.
+
+if exists('+autocomplete')
+  set autocomplete
+
+  augroup DotfilesCompletion
+    autocmd!
+    autocmd BufEnter,BufFilePost,BufWritePre * if exists('b:dotfiles_private_name') || &buftype !=# '' | setlocal noautocomplete | else | setlocal autocomplete | endif
+  augroup END
+endif
+
+inoremap <C-Space> <C-n>
+
+" Native file search fallback when FZF is unavailable.
+if !executable('fzf') || empty(globpath(&runtimepath, 'autoload/fzf.vim'))
+  function! s:FindFilesFallback() abort
+    call feedkeys(':find ' . fnameescape(s:ProjectRoot()) . '/**/', 'n')
+  endfunction
+
+  nnoremap <silent> <Leader>pf :call <SID>FindFilesFallback()<CR>
+endif
+
+" Share local development tools with Neovim.
+let s:data_home = empty($XDG_DATA_HOME)
+      \ ? expand('~/.local/share') : $XDG_DATA_HOME
+let s:tools = s:data_home . '/nvim/tools/bin'
+
+if isdirectory(s:tools) && index(split($PATH, ':'), s:tools) < 0
+  let $PATH .= ':' . s:tools
+endif
+
+" Manual Prettier formatting.
+function! s:Prettier() abort
+  if &buftype !=# '' || !&modifiable
+        \ || exists('b:dotfiles_private_name')
+    echo 'Formatting disabled for this buffer.'
+    return
+  endif
+
+  let l:file = expand('%:p')
+  if empty(l:file)
+    echo 'Save the file first.'
+    return
+  endif
+
+  if !executable('prettier')
+    echo 'Prettier is not installed.'
+    return
+  endif
+
+  let l:input = join(getline(1, '$'), "\n") . "\n"
+  let l:output = system('prettier --stdin-filepath '
+        \ . shellescape(l:file) . ' 2>/dev/null', l:input)
+
+  if v:shell_error
+    echoerr 'Prettier failed. Buffer unchanged.'
+    return
+  endif
+
+  if l:output ==# l:input
+    return
+  endif
+
+  let l:lines = split(l:output, "\n", 1)
+  if !empty(l:lines) && l:lines[-1] ==# ''
+    call remove(l:lines, -1)
+  endif
+
+  let l:view = winsaveview()
+  call setline(1, empty(l:lines) ? [''] : l:lines)
+
+  if line('$') > max([1, len(l:lines)])
+    undojoin
+    execute (max([1, len(l:lines)]) + 1) . ',$delete _'
+  endif
+
+  call winrestview(l:view)
+  echo 'Formatted with Prettier.'
+endfunction
+
+command! Prettier call <SID>Prettier()
+nnoremap <silent> <Leader>f :Prettier<CR>
+
+" Native undo history
+nnoremap <silent> <Leader>u :undolist<CR>

@@ -16,7 +16,8 @@ ugyanazokat az alapbillentyűket használom. Terminálemulátorként Alacrittyt,
 
 A példák Bash vagy Zsh alatt futnak. A programokat külön telepítsd.
 A Neovim alapfunkcióihoz 0.12-es vagy újabb verzió kell.
-Vim (opcionális) használatához legalább 8.2, tmuxhoz legalább 3.2 ajánlott.
+Vim (opcionális) használatához legalább 8.2, a teljes funkciókészlethez
+Vim 9.2 ajánlott. Tmuxhoz legalább 3.2 ajánlott.
 Az FZF kereséshez `fzf`, a szövegkereséshez `ripgrep` szükséges.
 A Vim Wayland-vágólap integrációjához Vim 9.2 és `wl-clipboard` ajánlott.
 
@@ -104,14 +105,16 @@ Fzf nélkül a fájlkereséshez a beépített `:find` indul.
 | `Ctrl+d` / `Ctrl+u` | Fél oldal görgetése középre | Vim és Neovim |
 | `J` / `K` (visual) | Kijelölt sorok mozgatása | Vim és Neovim |
 | `Space p` (visual) / `Space d` | Beillesztés / törlés a yank regiszter megőrzésével | Vim és Neovim |
-| `Space u` | Undo fa | Neovim, ha az Undotree elérhető |
+| `Space u` | Natív undo ágak listája | Vim és Neovim |
 | `Space W` | Sortörés váltása | Vim és Neovim |
 | `Ctrl+j` / `Ctrl+k` | Előző / következő quickfix elem | Vim és Neovim |
 | `Space j` / `Space k` | Előző / következő location elem | Vim és Neovim |
 | `Space s` | Kurzor alatti szó cseréje | Vim és Neovim |
 | `Space y` / `Space Y` | Másolás a rendszer vágólapjára | Vim és Neovim, aktív vágólappal |
-| `Space f` / `Space vl` | Kézi formázás / lint | Neovim |
-| `Ctrl+n` / `Ctrl+p`, `Ctrl+y` (insert) | Kiegészítés választása, elfogadása | nvim-cmp |
+| `Space f` | Kézi Prettier-formázás | Vim és Neovim |
+| `Space vl` | Kézi lint | Neovim |
+| `Ctrl+n` / `Ctrl+p`, `Ctrl+y` (insert) | Kiegészítés választása, elfogadása | Vim és Neovim |
+| `Ctrl+Space` (insert) | Kiegészítés indítása | Vim és Neovim |
 | `gd` / `K` | Definíció / dokumentáció | Neovim aktív nyelvi szerverrel |
 | `Space rn` / `Space vrn` / `Space ca` / `Space vca` | Átnevezés / kódműveletek | Neovim aktív nyelvi szerverrel |
 | `Space vrr` / `Space vws` / `Space vd` | Referenciák / workspace szimbólumok / diagnosztika | Neovim aktív nyelvi szerverrel |
@@ -154,13 +157,25 @@ A Catppuccin Mocha színséma helyben található, átlátszó háttérrel.
 Nincs szükség pluginmanagerre vagy futásidejű hálózati kapcsolatra.
 
 - FZF: fájlok, Git-fájlok, bufferek és súgó keresése.
+- Fájlelőnézet a `sed` használatával, az első 200 sor megjelenítésével.
+- FZF nélkül natív `:find` fájlkeresés.
 - Ripgrep: élő projektkeresés.
 - Git CLI: státusz (`Space gs`) és diff (`Space gd`).
 - Wayland: clipboard provider a `wl-copy` és `wl-paste` használatával.
-- Tartós undo, relatív sorszámozás és közös szerkesztési billentyűk.
+- Tartós undo, natív undo history és relatív sorszámozás.
+- Egységes kurzorforma és közös szerkesztési billentyűk.
+- Másoláskor 150 ms-os vizuális kiemelés karakter- és sormódban.
+- Automatikus Markdown-sortördelés és kurzorpozíció-visszaállítás.
+- Natív automatikus kiegészítés, ha a Vim támogatja.
+- A szóalapú kiegészítés csak az aktuális bufferből dolgozik.
+- Kézi Prettier-formázás (`Space f` vagy `:Prettier`).
+- A Neovim helyi `tools/bin` könyvtárának közös használata.
 
 Az FZF funkciókhoz a csomag Vim-integrációja is szükséges.
-A Neovim LSP- és pluginfunkciói nem részei a Vim profilnak.
+A Neovim LSP-, linting- és pluginfunkciói nem részei a Vim profilnak.
+Az `inccommand` élő helyettesítési előnézet szintén Neovim-specifikus.
+A Prettier csak kézzel indul; hibánál a buffer változatlan marad.
+Csak megbízható projektben futtasd, mert projektkonfigurációt tölthet be.
 
 A színséma eredete: [Catppuccin](vim/CATPPUCCIN-SOURCE.md).
 
@@ -232,8 +247,10 @@ Az élő beállításokat, hitelesítési adatokat és mentéseket tartsd helybe
 A Vim és a Neovim a gyakori kulcs- és hitelesítő fájloknál kikapcsolja
 a swapot, a tartós undót és a modeline-t. Ide tartoznak például a `.env`,
 a `*.pem` és a `.ssh` alatti fájlok. A védelem a fájlnevet és a feloldott
-útvonalat vizsgálja. A [Neovim szabályai](nvim/lua/privacy.lua) a fájl
-átnevezése után is érvényben maradnak.
+útvonalat vizsgálja. A védelem mindkét szerkesztőben a fájl átnevezése után is érvényben marad.
+Érzékeny buffereknél az automatikus kiegészítés és a yank-kiemelés
+is ki van kapcsolva. A Vim Prettier-formázása szintén tiltott.
+A szabályok nem jelentenek teljes körű titokvédelmet.
 
 Más nevű érzékeny fájlt külön szerkesztőben is megnyithatsz.
 
@@ -241,5 +258,5 @@ Más nevű érzékeny fájlt külön szerkesztőben is megnyithatsz.
 nvim -n -i NONE --cmd 'set nobackup nowritebackup noundofile nomodeline' -u NONE -- /útvonal/fájl
 ```
 
-A korábbi helyreállítási fájlok, a vágólap és a már elkészült másolatok
-külön figyelmet igényelnek.
+A korábbi helyreállítási fájlok, a Viminfo/Shada, a regiszterek,
+a vágólap és a már elkészült másolatok külön figyelmet igényelnek.

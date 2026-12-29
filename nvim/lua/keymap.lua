@@ -31,7 +31,7 @@ normal("<leader>k", "<cmd>lnext<cr>zz", "Next location item")
 normal("<leader>j", "<cmd>lprev<cr>zz", "Previous location item")
 -- Command-line editing must remain interactive.
 map("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]], { desc = "Replace word under cursor" })
-normal("<leader>u", "<cmd>Undotree<cr>", "Undo tree")
+normal("<leader>u", "<cmd>undolist<cr>", "Undo history")
 normal("<leader>W", "<cmd>setlocal wrap!<cr>", "Toggle line wrapping")
 
 -- Fzf is loaded only when a picker is requested. No Nerd Font required.
