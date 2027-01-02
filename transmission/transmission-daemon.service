@@ -1,6 +1,7 @@
 [Unit]
 Description=Transmission BitTorrent Daemon
 After=network.target
+ConditionACPower=true
 
 [Service]
 Type=simple

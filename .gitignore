@@ -30,3 +30,5 @@
 !/transmission/install.sh
 !/transmission/settings.json
 !/transmission/transmission-daemon.service
+!/transmission/transmission-power.service
+!/transmission/99-transmission-power.rules

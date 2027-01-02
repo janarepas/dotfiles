@@ -73,3 +73,15 @@ Lásd: https://github.com/transmission/transmission/blob/main/docs/rpc-spec.md#4
 A 30 MB/s értéket a tényleges hálózati teljesítményhez igazítsd, főleg Wi-Fi kapcsolaton. Az új torrentek peer limitje 40; már meglévő torrentekhez a limit külön is módosítható. A tényleges külső portelérhetőség router- és szolgáltatófüggő.
 
 A repóban nincs torrentlista, resume, statisztika, privát cím, jelszó vagy token. Ne commitold a daemon élő konfigurációs fájlját vagy biztonsági mentéseit.
+
+## Futtatás csak hálózati tápról
+
+Töltőn a daemon elindul, akkun leáll (a letöltés is). A `transmission-power.service`
+a `jrepas` felhasználónevet és az `AC` tápforrásnevet tartalmazza, más gépen igazítsd.
+
+```bash
+sudo cp transmission/transmission-power.service /etc/systemd/system/
+sudo cp transmission/99-transmission-power.rules /etc/udev/rules.d/
+sudo systemctl daemon-reload
+sudo udevadm control --reload
+```

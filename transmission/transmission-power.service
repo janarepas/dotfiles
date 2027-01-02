@@ -1,0 +1,6 @@
+[Unit]
+Description=Transmission a tápellátás szerint
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'if grep -qx 1 /sys/class/power_supply/AC/online; then a=start; else a=stop; fi; exec systemctl --user --machine=jrepas@.host $$a transmission-daemon.service'
