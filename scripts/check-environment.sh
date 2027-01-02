@@ -10,23 +10,6 @@ for tool in git nvim tmux infocmp; do
   fi
 done
 
-if command -v vim >/dev/null 2>&1; then
-  echo "OK: vim (opcionális)"
-else
-  echo "INFO: vim nincs telepítve (opcionális)"
-fi
-
-# Optional Vim capabilities
-if command -v vim >/dev/null 2>&1; then
-  vim --version | head -n 1
-
-  if vim --version | grep -q '+clipboard_provider'; then
-    echo 'OK: Vim clipboard provider'
-  else
-    echo 'INFO: Vim clipboard provider nem érhető el'
-  fi
-fi
-
 # Optional search tools
 for tool in fzf rg; do
   if command -v "$tool" >/dev/null 2>&1; then

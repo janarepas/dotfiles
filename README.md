@@ -1,11 +1,11 @@
 # Dotfiles
 
-Saját fejlesztői környezetem Linuxon és macOS-en. Vimben és Neovimben
-ugyanazokat az alapbillentyűket használom. Terminálemulátorként Alacrittyt, promptként Starshipet használok.
+Saját fejlesztői környezetem Linuxon és macOS-en. Neovimben
+dolgozom. Terminálemulátorként Alacrittyt, promptként Starshipet használok.
 
 | Terület | Konfiguráció |
 | --- | --- |
-| Szerkesztők | [Neovim](nvim/) – Catppuccin · [Vim](vim/vimrc) – Catppuccin Mocha |
+| Szerkesztők | [Neovim](nvim/) – Catppuccin |
 | Terminál | [Alacritty](alacritty/) |
 | Parancssor | [Starship](starship/starship.toml) · [Fish prompt](fish/functions/fish_prompt.fish) · [tmux](tmux/tmux.conf) |
 | Böngészés és média | [qutebrowser](qutebrowser/config.py) · [yt-dlp](yt-dlp/config) |
@@ -16,10 +16,8 @@ ugyanazokat az alapbillentyűket használom. Terminálemulátorként Alacrittyt,
 
 A példák Bash vagy Zsh alatt futnak. A programokat külön telepítsd.
 A Neovim alapfunkcióihoz 0.12-es vagy újabb verzió kell.
-Vim (opcionális) használatához legalább 8.2, a teljes funkciókészlethez
-Vim 9.2 ajánlott. Tmuxhoz legalább 3.2 ajánlott.
+Tmuxhoz legalább 3.2 ajánlott.
 Az FZF kereséshez `fzf`, a szövegkereséshez `ripgrep` szükséges.
-A Vim Wayland-vágólap integrációjához Vim 9.2 és `wl-clipboard` ajánlott.
 
 ```sh
 git clone https://github.com/janarepas/dotfiles.git "$HOME/dotfiles"
@@ -52,7 +50,6 @@ Ugyanabban a terminálban csak a kívánt sorokat futtasd.
 
 ```sh
 link_dotfile nvim "$cfg/nvim"
-link_dotfile vim/vimrc "$HOME/.vimrc"
 link_dotfile tmux/tmux.conf "$HOME/.tmux.conf"
 link_dotfile fish/functions/fish_prompt.fish "$cfg/fish/functions/fish_prompt.fish"
 link_dotfile alacritty/alacritty.toml "$cfg/alacritty/alacritty.toml"
@@ -94,27 +91,27 @@ Fzf nélkül a fájlkereséshez a beépített `:find` indul.
 
 | Billentyű | Művelet | Hol működik? |
 | --- | --- | --- |
-| `Space w` / `Space q` | Mentés / ablak bezárása | Vim és Neovim |
-| `Space e` / `Space h` | Fájlböngésző / kereséskiemelés törlése | Vim és Neovim |
-| `jk` vagy `jj` | Vissza normál módba gépelés közben | Vim és Neovim |
-| `Space pf` / `Ctrl+p` | Projektfájlok / Git-fájlok | Vim FZF / Neovim Fzf-lua |
-| `Space ps` / `Space pws` / `Space pWs` | Projekt szövegkeresés / szó / WORD | Vim FZF / Neovim Fzf-lua |
-| `Space pb` / `Space vh` | Bufferek / súgó keresése | Vim FZF / Neovim Fzf-lua |
-| `Space pv` | Fájlböngésző | Vim és Neovim |
-| `Space gs` | Git-státusz | Vim Git CLI / Neovim Fugitive |
-| `Ctrl+d` / `Ctrl+u` | Fél oldal görgetése középre | Vim és Neovim |
-| `J` / `K` (visual) | Kijelölt sorok mozgatása | Vim és Neovim |
-| `Space p` (visual) / `Space d` | Beillesztés / törlés a yank regiszter megőrzésével | Vim és Neovim |
-| `Space u` | Natív undo ágak listája | Vim és Neovim |
-| `Space W` | Sortörés váltása | Vim és Neovim |
-| `Ctrl+j` / `Ctrl+k` | Előző / következő quickfix elem | Vim és Neovim |
-| `Space j` / `Space k` | Előző / következő location elem | Vim és Neovim |
-| `Space s` | Kurzor alatti szó cseréje | Vim és Neovim |
-| `Space y` / `Space Y` | Másolás a rendszer vágólapjára | Vim és Neovim, aktív vágólappal |
-| `Space f` | Kézi Prettier-formázás | Vim és Neovim |
+| `Space w` / `Space q` | Mentés / ablak bezárása | Neovim |
+| `Space e` / `Space h` | Fájlböngésző / kereséskiemelés törlése | Neovim |
+| `jk` vagy `jj` | Vissza normál módba gépelés közben | Neovim |
+| `Space pf` / `Ctrl+p` | Projektfájlok / Git-fájlok | Neovim Fzf-lua |
+| `Space ps` / `Space pws` / `Space pWs` | Projekt szövegkeresés / szó / WORD | Neovim Fzf-lua |
+| `Space pb` / `Space vh` | Bufferek / súgó keresése | Neovim Fzf-lua |
+| `Space pv` | Fájlböngésző | Neovim |
+| `Space gs` | Git-státusz | Neovim Fugitive |
+| `Ctrl+d` / `Ctrl+u` | Fél oldal görgetése középre | Neovim |
+| `J` / `K` (visual) | Kijelölt sorok mozgatása | Neovim |
+| `Space p` (visual) / `Space d` | Beillesztés / törlés a yank regiszter megőrzésével | Neovim |
+| `Space u` | Natív undo ágak listája | Neovim |
+| `Space W` | Sortörés váltása | Neovim |
+| `Ctrl+j` / `Ctrl+k` | Előző / következő quickfix elem | Neovim |
+| `Space j` / `Space k` | Előző / következő location elem | Neovim |
+| `Space s` | Kurzor alatti szó cseréje | Neovim |
+| `Space y` / `Space Y` | Másolás a rendszer vágólapjára | Neovim, aktív vágólappal |
+| `Space f` | Kézi Prettier-formázás | Neovim |
 | `Space vl` | Kézi lint | Neovim |
-| `Ctrl+n` / `Ctrl+p`, `Ctrl+y` (insert) | Kiegészítés választása, elfogadása | Vim és Neovim |
-| `Ctrl+Space` (insert) | Kiegészítés indítása | Vim és Neovim |
+| `Ctrl+n` / `Ctrl+p`, `Ctrl+y` (insert) | Kiegészítés választása, elfogadása | Neovim |
+| `Ctrl+Space` (insert) | Kiegészítés indítása | Neovim |
 | `gd` / `K` | Definíció / dokumentáció | Neovim aktív nyelvi szerverrel |
 | `Space rn` / `Space vrn` / `Space ca` / `Space vca` | Átnevezés / kódműveletek | Neovim aktív nyelvi szerverrel |
 | `Space vrr` / `Space vws` / `Space vd` | Referenciák / workspace szimbólumok / diagnosztika | Neovim aktív nyelvi szerverrel |
@@ -149,35 +146,6 @@ Indítsd újra a Neovimet. Az aktív szervereket a `:checkhealth vim.lsp`
 paranccsal ellenőrizheted.
 
 </details>
-
-## Vim
-
-A Vim könnyű, önálló alternatíva a Neovim mellett.
-A Catppuccin Mocha színséma helyben található, átlátszó háttérrel.
-Nincs szükség pluginmanagerre vagy futásidejű hálózati kapcsolatra.
-
-- FZF: fájlok, Git-fájlok, bufferek és súgó keresése.
-- Fájlelőnézet a `sed` használatával, az első 200 sor megjelenítésével.
-- FZF nélkül natív `:find` fájlkeresés.
-- Ripgrep: élő projektkeresés.
-- Git CLI: státusz (`Space gs`) és diff (`Space gd`).
-- Wayland: clipboard provider a `wl-copy` és `wl-paste` használatával.
-- Tartós undo, natív undo history és relatív sorszámozás.
-- Egységes kurzorforma és közös szerkesztési billentyűk.
-- Másoláskor 150 ms-os vizuális kiemelés karakter- és sormódban.
-- Automatikus Markdown-sortördelés és kurzorpozíció-visszaállítás.
-- Natív automatikus kiegészítés, ha a Vim támogatja.
-- A szóalapú kiegészítés csak az aktuális bufferből dolgozik.
-- Kézi Prettier-formázás (`Space f` vagy `:Prettier`).
-- A Neovim helyi `tools/bin` könyvtárának közös használata.
-
-Az FZF funkciókhoz a csomag Vim-integrációja is szükséges.
-A Neovim LSP-, linting- és pluginfunkciói nem részei a Vim profilnak.
-Az `inccommand` élő helyettesítési előnézet szintén Neovim-specifikus.
-A Prettier csak kézzel indul; hibánál a buffer változatlan marad.
-Csak megbízható projektben futtasd, mert projektkonfigurációt tölthet be.
-
-A színséma eredete: [Catppuccin](vim/CATPPUCCIN-SOURCE.md).
 
 ## Terminál és vágólap
 
@@ -244,12 +212,12 @@ Az élő beállításokat, hitelesítési adatokat és mentéseket tartsd helybe
 
 ## Érzékeny fájlok
 
-A Vim és a Neovim a gyakori kulcs- és hitelesítő fájloknál kikapcsolja
+A Neovim a gyakori kulcs- és hitelesítő fájloknál kikapcsolja
 a swapot, a tartós undót és a modeline-t. Ide tartoznak például a `.env`,
 a `*.pem` és a `.ssh` alatti fájlok. A védelem a fájlnevet és a feloldott
-útvonalat vizsgálja. A védelem mindkét szerkesztőben a fájl átnevezése után is érvényben marad.
+útvonalat vizsgálja. A védelem a fájl átnevezése után is érvényben marad.
 Érzékeny buffereknél az automatikus kiegészítés és a yank-kiemelés
-is ki van kapcsolva. A Vim Prettier-formázása szintén tiltott.
+is ki van kapcsolva.
 A szabályok nem jelentenek teljes körű titokvédelmet.
 
 Más nevű érzékeny fájlt külön szerkesztőben is megnyithatsz.
